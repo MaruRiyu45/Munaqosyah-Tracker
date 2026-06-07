@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Munaqosyah Tracker — IKI</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#09090f;
+  --s1:#111119;
+  --s2:#181826;
+  --s3:#1f1f30;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.11);
+  --gold:#c9a96e;
+  --gold-l:#e0c485;
+  --gold-dim:rgba(201,169,110,0.12);
+  --blue:#7baed4;
+  --green:#5cb87d;
+  --green-dim:rgba(92,184,125,0.12);
+  --red:#e07070;
+  --orange:#d4916e;
+  --purple:#a08ab8;
+  --teal:#6bbfb5;
+  --txt:#e4ddd4;
+  --txt2:#9a92a8;
+  --txt3:#50486a;
+  --nav:68px;
+  --ease:.48s cubic-bezier(.65,0,.35,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'DM Sans',system-ui,sans-serif;font-size:15px;overflow:hidden}
+
+/* ── PAGES ── */
+.app{position:relative;width:100%;height:100vh;overflow:hidden}
+.page{
+  position:absolute;inset:0;bottom:var(--nav);
+  overflow-y:auto;overflow-x:hidden;
+  opacity:0;pointer-events:none;
+  transform:translateX(64px);
+  transition:opacity var(--ease),transform var(--ease);
+}
+.page.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.page.exit-l{opacity:0;transform:translateX(-64px)}
+.page::-webkit-scrollbar{width:3px}
+.page::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+
+/* ── BOTTOM NAV ── */
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;height:var(--nav);
+  background:rgba(17,17,25,0.96);border-top:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:space-around;
+  z-index:999;backdrop-filter:blur(16px);
+}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:8px 0;background:none;border:none;cursor:pointer;
+  color:var(--txt3);font-family:'DM Sans',sans-serif;font-size:10.5px;font-weight:500;
+  letter-spacing:.4px;transition:color .22s}
+.nb.on{color:var(--gold)}
+.nb svg{width:21px;height:21px}
+
+/* ── PAGE 1: HOME ── */
+#p-home{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:40px 24px;position:relative;
+  gap:0;
+}
+#p-home::before{
+  content:'';position:absolute;top:-120px;right:-120px;
+  width:420px;height:420px;
+  background:radial-gradient(circle,rgba(201,169,110,.07) 0%,transparent 70%);
+  pointer-events:none;
+}
+#p-home::after{
+  content:'';position:absolute;bottom:-80px;left:-80px;
+  width:320px;height:320px;
+  background:radial-gradient(circle,rgba(107,159,212,.05) 0%,transparent 70%);
+  pointer-events:none;
+}
+.h-greet{
+  font-family:'Playfair Display',serif;font-style:italic;font-size:17px;
+  color:var(--txt2);margin-bottom:6px;
+  opacity:0;animation:fup .6s .15s ease forwards;
+}
+.h-name{
+  font-family:'Playfair Display',serif;font-size:clamp(40px,10vw,62px);
+  font-weight:700;color:var(--txt);line-height:1;margin-bottom:6px;
+  opacity:0;animation:fup .6s .3s ease forwards;
+}
+.h-name span{color:var(--gold)}
+.h-npm{
+  font-size:11px;color:var(--txt3);letter-spacing:2.5px;
+  text-transform:uppercase;margin-bottom:36px;
+  opacity:0;animation:fup .6s .45s ease forwards;
+}
+.qcard{
+  background:var(--s1);border:1px solid var(--border2);
+  border-left:3px solid var(--gold);border-radius:14px;
+  padding:22px 26px;max-width:460px;width:100%;margin-bottom:30px;
+  opacity:0;animation:fup .6s .6s ease forwards;
+}
+.q-day{font-size:10.5px;color:var(--gold);text-transform:uppercase;
+  letter-spacing:1.8px;margin-bottom:8px;font-weight:600}
+.q-text{font-family:'Playfair Display',serif;font-style:italic;
+  font-size:15px;line-height:1.75;color:var(--txt)}
+.q-src{font-size:11px;color:var(--txt3);margin-top:8px}
+.h-date{font-size:12.5px;color:var(--txt3);margin-bottom:28px;
+  opacity:0;animation:fup .6s .75s ease forwards}
+.h-stats{display:flex;gap:14px;opacity:0;animation:fup .6s .9s ease forwards}
+.spill{
+  background:var(--s1);border:1px solid var(--border2);border-radius:30px;
+  padding:10px 20px;display:flex;align-items:center;gap:8px;
+  cursor:pointer;transition:border-color .22s,background .22s;
+}
+.spill:hover{border-color:var(--gold);background:var(--gold-dim)}
+.spill-n{font-size:20px;font-weight:600;color:var(--gold)}
+.spill-l{font-size:12px;color:var(--txt2)}
+@keyframes fup{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE 2: CHECKLIST ── */
+.ph{padding:28px 20px 0;margin-bottom:18px}
+.ptitle{font-family:'Playfair Display',serif;font-size:25px;font-weight:700;color:var(--txt);margin-bottom:3px}
+.psub{font-size:12.5px;color:var(--txt3)}
+.tabnav{display:flex;padding:0 20px;gap:8px;margin-bottom:18px;overflow-x:auto;scrollbar-width:none}
+.tabnav::-webkit-scrollbar{display:none}
+.tbtn{
+  white-space:nowrap;padding:7px 16px;border-radius:20px;
+  border:1px solid var(--border2);background:var(--s1);
+  color:var(--txt2);font-family:'DM Sans',sans-serif;font-size:12.5px;
+  font-weight:500;cursor:pointer;transition:all .22s;
+}
+.tbtn.on{background:var(--gold);border-color:var(--gold);color:#09090f;font-weight:600}
+.tc{display:none;padding:0 20px}
+.tc.on{display:block}
+
+.pcard{
+  background:var(--s1);border:1px solid var(--border);
+  border-radius:14px;padding:16px 18px;margin-bottom:18px;
+}
+.pcard-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.plbl{font-size:12.5px;color:var(--txt2)}
+.pcnt{font-size:12.5px;font-weight:600;color:var(--gold)}
+.ptrack{height:7px;background:var(--s3);border-radius:4px;overflow:hidden}
+.pfill{
+  height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));
+  border-radius:4px;transition:width .55s cubic-bezier(.65,0,.35,1);min-width:0;
+}
+.pfill.done{background:linear-gradient(90deg,var(--green),#7dd6a4)}
+.rbtn{
+  font-size:11.5px;color:var(--txt3);background:none;
+  border:1px solid var(--border);border-radius:6px;padding:3px 9px;
+  cursor:pointer;font-family:'DM Sans',sans-serif;transition:color .2s,border-color .2s;
+}
+.rbtn:hover{color:var(--red);border-color:var(--red)}
+.cel{
+  text-align:center;padding:14px;
+  background:rgba(92,184,125,.08);border:1px solid rgba(92,184,125,.28);
+  border-radius:12px;margin-bottom:14px;font-size:13.5px;color:var(--green);display:none;
+}
+.cel.show{display:block}
+
+.slbl{
+  font-size:10.5px;text-transform:uppercase;letter-spacing:1.8px;
+  color:var(--txt3);margin:18px 0 10px 2px;
+}
+.ci{
+  display:flex;align-items:center;gap:13px;padding:13px 15px;
+  background:var(--s1);border:1px solid var(--border);border-radius:10px;
+  margin-bottom:7px;cursor:pointer;transition:border-color .2s,background .2s;
+}
+.ci:hover{border-color:var(--border2)}
+.ci.chk{background:rgba(92,184,125,.05);border-color:rgba(92,184,125,.28)}
+.ci.chk .iname{color:var(--txt3);text-decoration:line-through}
+.cbox{
+  width:21px;height:21px;border-radius:5px;border:2px solid var(--txt3);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.ci.chk .cbox{background:var(--green);border-color:var(--green)}
+.cbox svg{width:12px;height:12px;color:#fff;opacity:0;transition:opacity .18s}
+.ci.chk .cbox svg{opacity:1}
+.icon{flex:1;min-width:0}
+.iname{font-size:13px;color:var(--txt);line-height:1.4;transition:color .2s}
+.imeta{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.badge{font-size:9.5px;padding:2px 7px;border-radius:9px;font-weight:600;
+  letter-spacing:.3px;text-transform:uppercase}
+.ba{background:rgba(107,159,212,.14);color:var(--blue)}
+.bk{background:rgba(212,145,110,.14);color:var(--orange)}
+.bi{background:rgba(201,169,110,.14);color:var(--gold)}
+.bs{background:rgba(160,138,184,.14);color:var(--purple)}
+.bd{background:rgba(107,191,181,.14);color:var(--teal)}
+.bstep{background:rgba(201,169,110,.09);color:var(--gold)}
+.iqty{
+  font-size:9.5px;color:var(--txt3);background:var(--s3);
+  padding:2px 7px;border-radius:7px;
+}
+.istat{font-size:9.5px;padding:2px 7px;border-radius:7px}
+.sp{background:rgba(80,72,106,.3);color:var(--txt3)}
+.sg{background:rgba(107,159,212,.13);color:var(--blue)}
+.sd{background:var(--green-dim);color:var(--green)}
+
+/* ── BUDGET ── */
+.bleg{display:flex;gap:12px;flex-wrap:wrap;padding:12px 0 6px}
+.bleg-i{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--txt2)}
+.bcat{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:2px}
+.cp{background:#e07070}.ca{background:#5cb87d}.ch{background:#a07860}.cak{background:#c9a96e}
+.btable-wrap{background:var(--s1);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:10px}
+.btable{width:100%;border-collapse:collapse}
+.btable th{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--txt3);
+  padding:10px 12px;text-align:left;border-bottom:1px solid var(--border2)}
+.btable td{padding:11px 12px;font-size:12.5px;border-bottom:1px solid var(--border);color:var(--txt);vertical-align:middle}
+.btable tr:last-child td{border-bottom:none}
+.binput{
+  background:var(--s3);border:1px solid var(--border2);border-radius:6px;
+  color:var(--txt);font-family:'DM Sans',sans-serif;font-size:12.5px;
+  padding:4px 8px;width:100px;text-align:right;
+}
+.binput:focus{outline:none;border-color:var(--gold)}
+.btfoot td{font-weight:600;color:var(--gold);border-top:1px solid var(--border2);border-bottom:none !important}
+
+/* ── PAGE 3: NOTES ── */
+#p-notes{padding:28px 20px 20px}
+.nsect{font-family:'Playfair Display',serif;font-size:15px;font-weight:600;
+  color:var(--txt);margin:22px 0 11px;display:flex;align-items:center;gap:10px}
+.nsect::after{content:'';flex:1;height:1px;background:var(--border2)}
+.ncard{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:15px 17px;margin-bottom:9px}
+.ncard.hl{border-color:rgba(201,169,110,.28);background:rgba(201,169,110,.04)}
+.ncard.wn{border-color:rgba(224,112,112,.28);background:rgba(224,112,112,.04)}
+.ntag{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:7px;font-weight:600}
+.ntag.g{color:var(--gold)}.ntag.r{color:var(--red)}.ntag.b{color:var(--blue)}.ntag.gr{color:var(--green)}
+.ntxt{font-size:13px;color:var(--txt2);line-height:1.65}
+.ntxt strong{color:var(--txt);font-weight:600}
+.ntxt code{
+  background:var(--s3);padding:1px 6px;border-radius:4px;
+  font-size:12px;color:var(--gold);font-family:monospace;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════════════ PAGE 1: HOME ═══════════════ -->
+<div class="page active" id="p-home">
+  <p class="h-greet">Assalamu'alaikum,</p>
+  <h1 class="h-name">IKI <span>✦</span></h1>
+  <p class="h-npm">2211040173 · PBI UIN Raden Intan Lampung</p>
+
+  <div class="qcard">
+    <div class="q-day" id="q-day">—</div>
+    <div class="q-text" id="q-text">—</div>
+    <div class="q-src" id="q-src"></div>
+  </div>
+
+  <div class="h-date" id="h-date">—</div>
+
+  <div class="h-stats">
+    <div class="spill" onclick="goPage('checklist',1)">
+      <span class="spill-n" id="stat-s">0</span>
+      <span class="spill-l">Sidang ✓</span>
+    </div>
+    <div class="spill" onclick="goPage('checklist',1)">
+      <span class="spill-n" id="stat-w">0</span>
+      <span class="spill-l">Wisuda ✓</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE 2: CHECKLIST ═══════════════ -->
+<div class="page" id="p-checklist">
+  <div class="ph">
+    <h2 class="ptitle">Checklist</h2>
+    <p class="psub">Sidang Munaqosyah → Pemberkasan Wisuda</p>
+  </div>
+
+  <div class="tabnav">
+    <button class="tbtn on" onclick="switchTab('sidang',this)">📋 Persyaratan Sidang</button>
+    <button class="tbtn" onclick="switchTab('wisuda',this)">🎓 Pasca Sidang & Wisuda</button>
+    <button class="tbtn" onclick="switchTab('budget',this)">💰 Budgeting</button>
+  </div>
+
+  <!-- TAB SIDANG -->
+  <div class="tc on" id="tc-sidang">
+    <div class="pcard">
+      <div class="pcard-h">
+        <span class="plbl">Progress Persyaratan Sidang</span>
+        <div style="display:flex;gap:9px;align-items:center">
+          <span class="pcnt" id="ps-txt">0 / 29</span>
+          <button class="rbtn" onclick="resetTab('sidang')">Reset</button>
+        </div>
+      </div>
+      <div class="ptrack"><div class="pfill" id="ps-bar" style="width:0%"></div></div>
+    </div>
+    <div class="cel" id="cel-s">🎉 Alhamdulillah! Semua persyaratan sidang siap. Bismillah, semangat IKI!</div>
+    <div id="cl-sidang"></div>
+  </div>
+
+  <!-- TAB WISUDA -->
+  <div class="tc" id="tc-wisuda">
+    <div class="pcard">
+      <div class="pcard-h">
+        <span class="plbl">Progress Pasca Sidang & Wisuda</span>
+        <div style="display:flex;gap:9px;align-items:center">
+          <span class="pcnt" id="pw-txt">0 / 19</span>
+          <button class="rbtn" onclick="resetTab('wisuda')">Reset</button>
+        </div>
+      </div>
+      <div class="ptrack"><div class="pfill" id="pw-bar" style="width:0%"></div></div>
+    </div>
+    <div class="cel" id="cel-w">🎓 Alhamdulillah! Semua berkas wisuda lengkap. Selamat Danang Rezqy Maulana, S.Pd.!</div>
+    <div id="cl-wisuda"></div>
+  </div>
+
+  <!-- TAB BUDGET -->
+  <div class="tc" id="tc-budget">
+    <div class="pcard" style="margin-bottom:12px">
+      <div class="pcard-h" style="margin-bottom:0">
+        <span class="plbl">Estimasi Total Dana Sidang</span>
+        <span class="pcnt" id="btotal-disp">Menghitung…</span>
+      </div>
+    </div>
+    <div class="bleg">
+      <div class="bleg-i"><span class="bcat cp"></span>Prioritas</div>
+      <div class="bleg-i"><span class="bcat ca"></span>Administrasi</div>
+      <div class="bleg-i"><span class="bcat ch"></span>Hari H Sidang</div>
+      <div class="bleg-i"><span class="bcat cak"></span>Aksesoris</div>
+    </div>
+    <div class="btable-wrap">
+      <table class="btable">
+        <thead>
+          <tr>
+            <th>#</th><th>Kebutuhan</th><th>Jml</th><th>Satuan (Rp)</th><th>Total (Rp)</th>
+          </tr>
+        </thead>
+        <tbody id="btbody"></tbody>
+        <tfoot>
+          <tr class="btfoot">
+            <td colspan="4" style="text-align:right;padding-right:14px">TOTAL ESTIMASI</td>
+            <td id="btotal-cell">—</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <p style="font-size:11px;color:var(--txt3);margin-top:10px;padding:0 2px;line-height:1.6">
+      ✦ Kolom bertanda <strong style="color:var(--gold)">****</strong> belum diketahui harganya — klik dan isi sendiri.<br>
+      ✦ Total dihitung otomatis dari harga yang sudah terisi.<br>
+      ✦ Table akan diupdate seiring berjalannya kegiatan.
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE 3: NOTES ═══════════════ -->
+<div class="page" id="p-notes">
+  <h2 class="ptitle">Catatan Penting</h2>
+  <p class="psub" style="margin-bottom:4px">Tips & hal-hal krusial dari pengalaman kak Pia</p>
+
+  <div class="nsect">Bebas UKT & Turnitin</div>
+
+  <div class="ncard hl">
+    <div class="ntag g">⚡ Bebas UKT Sementara</div>
+    <div class="ntxt">
+      Buat <strong>Nota Dinas</strong> dulu ke Pak Roli (bawa KTM asli, slip UKT semua semester, KRS/KHS asli, sertif KKN & PPL asli, transkrip nilai SIAKAD asli, cover skripsi, sertif Matrikulasi & PPI asli, nilai komprehensif asli).<br><br>
+      Setelah dapat nota dinas → scan nota dinas + slip UKT → jadikan 1 PDF max. 2 MB → upload di <code>bebas-ukt.radenintan.ac.id</code> → tunggu verifikasi 100% → download surat.
+    </div>
+  </div>
+
+  <div class="ncard">
+    <div class="ntag b">📄 Cek Turnitin di Perpus Pusat</div>
+    <div class="ntxt">
+      Kirim ke email <code>perpustakaan@radenintan.ac.id</code> dengan subject: <strong>NAMA, NPM, Fakultas/Prodi</strong>.<br><br>
+      Berkas yang dikirim: file skripsi <strong>BAB 1, 4 dan 5 (doc)</strong> + lembar persetujuan dimunaqosyahkan + scan bukti pembayaran <strong>Rp 50.000</strong>.<br><br>
+      No. Rek: <code>185801000001301</code> A.N BLU UIN Raden Intan Lampung.<br><br>
+      Jika turnitin di jurusan → wajib lampirkan <strong>surat rekomendasi dari jurusan</strong> yang ditandatangani PA 1 & 2 dan Kajur.
+    </div>
+  </div>
+
+  <div class="ncard wn">
+    <div class="ntag r">⚠️ Batas Turnitin</div>
+    <div class="ntxt">
+      Batas maksimal <strong>25% per bab</strong>. FC hasil turnitin wajib dilampirkan lengkap beserta lembar persentase per bab (BAB 1, 2, 3, 4, dan 5) yang sudah ditandatangani oleh PA 1 & 2 serta Kajur.
+    </div>
+  </div>
+
+  <div class="nsect">Sebelum & Hari H Sidang</div>
+
+  <div class="ncard">
+    <div class="ntag b">📦 Submit Berkas ke Miss Suci</div>
+    <div class="ntxt">
+      Setelah semua 18 persyaratan terpenuhi → masukkan ke dalam map (bebas warna) → serahkan ke <strong>Miss Suci (Lab Terpadu)</strong> → tunggu jadwal sidang keluar.
+    </div>
+  </div>
+
+  <div class="ncard hl">
+    <div class="ntag g">🎽 Selempang Sidang</div>
+    <div class="ntxt">
+      Harus dipesan dari <strong>jauh-jauh hari</strong> karena beli online. Jangan sampai mepet hari H. Survey harga dari TikTok Shop, kisaran wajar tersedia di sana.
+    </div>
+  </div>
+
+  <div class="ncard">
+    <div class="ntag g">🖨️ Print Skripsi</div>
+    <div class="ntxt">
+      Print skripsi bisa dilakukan setelah <strong>jurnal dan manuscript skripsi selesai</strong>. Kalau ngeprint di percetakan (bukan jurusan), tunggu dulu sampai <strong>LoA dari jurnal</strong> diberikan baru cetak — supaya draft sudah final.
+    </div>
+  </div>
+
+  <div class="ncard">
+    <div class="ntag b">🍱 Persiapan Konsumsi (H-Day)</div>
+    <div class="ntxt">
+      Iuran makan dosen sifatnya <strong>kelompok</strong> (bagi bersama mahasiswa sidang di jadwal yang sama). Snack sedang (individu) siapkan <strong>5 buah</strong>, minuman mineral dan berasa masing-masing <strong>5 botol</strong>, goodiebag <strong>5 buah</strong>.
+    </div>
+  </div>
+
+  <div class="nsect">Pasca Sidang</div>
+
+  <div class="ncard hl">
+    <div class="ntag g">📝 Alur TTD Pasca Sidang</div>
+    <div class="ntxt">
+      1. TTD Pak Deden untuk <strong>BA Munaqosyah</strong> di Lt. 2 Dekanat Tarbiyah.<br>
+      2. Minta <strong>cap dan nomor surat</strong> di jendela.<br>
+      3. SCAN BA & Rekap Nilai → upload di link dari <strong>Ms. Zakiyah</strong>.
+    </div>
+  </div>
+
+  <div class="ncard">
+    <div class="ntag b">📚 Bebas Perpus Tarbiyah</div>
+    <div class="ntxt">
+      Bawa <strong>2 buku ASLI</strong>: buku pertama sesuai jurusan, buku kedua tentang pendidikan. Syarat: <strong>min. tahun 2018, min. 180 halaman</strong>.<br><br>
+      Biaya: Kartu perpus aktif (bayar <strong>10K</strong> jika belum aktif, <strong>20K</strong> jika belum punya) + admin <strong>10K</strong>.<br><br>
+      Setelah dapat surat → minta TTD Pak Harto sekalian minta dibuatkan suratnya.
+    </div>
+  </div>
+
+  <div class="ncard hl">
+    <div class="ntag g">📋 Lembar Admission & Approval</div>
+    <div class="ntxt">
+      Print di <strong>kertas timbul sebanyak 5 lembar</strong> (untuk: Perpus Tarbiyah, Perpus Pusat, Dekanat, Jurusan, dan milik sendiri). Untuk penguji dan PA 1 & 2 → tanyakan dulu mau dicetak atau bentuk file.<br><br>
+      <strong>Tips:</strong> bawa kertas timbul setiap kali bimbingan → kalau penguji ACC skripsi, langsung minta TTD sekalian di lembar admission. Lebih efisien!
+    </div>
+  </div>
+
+  <div class="ncard wn">
+    <div class="ntag r">⚠️ Jangan Lupa Lampirkan</div>
+    <div class="ntxt">
+      Bukti Turnitin dari Perpus Pusat / bukti bebas plagiat yang sudah ditandatangani oleh <strong>dosen PA 1 & 2 dan Kajur</strong>, beserta <strong>lembar persentase hasil Turnitin per bab</strong> (BAB 1, 2, 3, 4, dan 5).
+    </div>
+  </div>
+
+  <div class="nsect">Sebar Skripsi</div>
+
+  <div class="ncard hl">
+    <div class="ntag g">🗺️ Jadwal Sebar Skripsi</div>
+    <div class="ntxt">
+      <strong>08.00</strong> → Perpus Tarbiyah<br>
+      <strong>08.30</strong> → Dekanat<br>
+      <strong>09.00</strong> → Perpus Pusat<br>
+      <strong>09.30</strong> → Jurusan (minta uang pengganti cetakan, bukan cetakan)<br><br>
+      Skripsi disebar <strong>bersama dengan CD</strong>. Siapkan <strong>CD khusus ABSTRACT</strong> untuk daftar wisuda. Bawa <strong>lembar penyebaran skripsi</strong> saat sebar.
+    </div>
+  </div>
+
+  <div class="nsect">Bebas Perpus Pusat & UKT</div>
+
+  <div class="ncard">
+    <div class="ntag b">🏛️ Bebas Perpus Pusat</div>
+    <div class="ntxt">
+      Berkas (diklip, masukkan ke map): FC bebas perpus tarbiyah, FC bukti penyebaran skripsi, tanda bukti repository, kartu perpus pusat asli, bukti TF admin <strong>Rp 10.000</strong>.<br><br>
+      Alur: temui petugas Lt. 2 untuk ACC berkas → serahkan ke petugas Lt. 1 + <strong>admin Rp 5.000</strong>.
+    </div>
+  </div>
+
+  <div class="ncard">
+    <div class="ntag g">🔑 Bebas UKT Selamanya</div>
+    <div class="ntxt">
+      Scan: Suket bebas UKT sementara + BA Munaqosyah + SKL → jadikan <strong>1 file PDF max. 2 MB</strong> → upload di portal bebas UKT → cetak surat jika verifikasi selesai.
+    </div>
+  </div>
+
+  <div class="nsect">Pemberkasan Wisuda</div>
+
+  <div class="ncard hl">
+    <div class="ntag g">📂 MAP 1 (Wisuda)</div>
+    <div class="ntxt">
+      <strong>• CD Abstract</strong><br>
+      <strong>• Surat Rekomendasi Wisuda</strong>
+    </div>
+  </div>
+
+  <div class="ncard hl">
+    <div class="ntag g">📂 MAP 2 (Wisuda)</div>
+    <div class="ntxt">
+      Pas foto 3×4 (8 lembar, cetakan studio) · FC KTP (full A4) · FC KK · KTM Asli · FC Ijazah SMA dilegalisir · Transkrip nilai asli (ttd Pak Gufron) · BA Munaqosyah asli · Bebas UKT Selamanya · Bukti bebas perpus pusat & tarbiyah · Pernyataan sumbang buku · Bukti keterangan dari pengelola perpus tarbiyah · Bukti penyebaran skripsi · Surat akreditasi jurusan.<br><br>
+      <strong>Note:</strong> berkas dimasukkan ke <strong>map hijau biola</strong>, ditempel keterangan di depan map. Serahkan ke <strong>Dekanat Tarbiyah (Pak Roli)</strong> → dapat bukti pengambilan ijazah & perlengkapan wisuda.
+    </div>
+  </div>
+
+  <div class="ncard wn">
+    <div class="ntag r">💳 Rekening Pembayaran</div>
+    <div class="ntxt">
+      No. Rekening: <code>185801000001301</code><br>
+      A.N: <strong>BLU UIN Raden Intan Lampung</strong><br><br>
+      Digunakan untuk: Cek Turnitin (Rp 50.000) · Bebas Perpus Pusat admin (Rp 10.000 TF + Rp 5.000 tunai).
+    </div>
+  </div>
+
+  <div class="nsect">Catatan dari Excel NB</div>
+
+  <div class="ncard">
+    <div class="ntag b">📌 NB — Urutan Prioritas Pembayaran</div>
+    <div class="ntxt">
+      1. <strong>Publikasi Artikel</strong> dibayar <em>setelah</em> pengumuman lolos uji dari editor pihak jurnal.<br>
+      2. <strong>Insentif Subjek</strong> diberikan setelah penelitian selesai (penelitian sudah selesai sejak April).<br>
+      3. <strong>Print Skripsi</strong> bisa dihitung setelah jurnal dan manuscript selesai.<br>
+      4. Jas hitam formal — harga belum pasti, perlu survey dulu.<br>
+      5. Kolom dengan tanda <strong>****</strong> = harga belum diketahui, update berkala.<br>
+      6. Table budgeting akan diupdate seiring berjalannya kegiatan.
+    </div>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- ═══════════════ BOTTOM NAV ═══════════════ -->
+<nav class="bnav">
+  <button class="nb on" id="nb-home" onclick="goPage('home',0)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/>
+      <path d="M9 21V12h6v9"/>
+    </svg>
+    Beranda
+  </button>
+  <button class="nb" id="nb-checklist" onclick="goPage('checklist',1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <rect x="3" y="3" width="18" height="18" rx="3"/>
+      <path d="M8 12l3 3 5-5"/>
+    </svg>
+    Checklist
+  </button>
+  <button class="nb" id="nb-notes" onclick="goPage('notes',2)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/>
+      <path d="M14 2v6h6M8 13h8M8 17h5"/>
+    </svg>
+    Catatan
+  </button>
+</nav>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const SIDANG = [
+  // ADMINISTRASI BERKAS
+  { id:'s1',  name:'FC Bebas UKT Sementara',                       cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s2',  name:'FC UKT Terakhir',                               cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s3',  name:'FC KTM',                                        cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s4',  name:'Print Slip UKT Semester 1–8',                   cat:'admin',    qty:8,  grp:'Administrasi Berkas' },
+  { id:'s5',  name:'FC Sertifikat PPL',                             cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s6',  name:'FC Sertifikat KKN',                             cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s7',  name:'FC Sertifikat PBAK',                            cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s8',  name:'FC Cover ACC Skripsi PA 1 & PA 2',              cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s9',  name:'FC Sertifikat Ujian Komprehensif',              cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s10', name:'FC Approval',                                   cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s11', name:'FC Sertifikat TOEFL (min. 450)',                cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s12', name:'FC Transkrip Nilai Sementara',                  cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s13', name:'FC Sertifikat Matrikulasi Bahasa (Arab & Ing)', cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s14', name:'FC Sertifikat PPI',                             cat:'admin',    qty:2,  grp:'Administrasi Berkas' },
+  { id:'s15', name:'FC KRS & KHS (Semester 1–8)',                   cat:'admin',    qty:16, grp:'Administrasi Berkas' },
+  { id:'s16', name:'FC Control Card Bimbingan PA 1 & PA 2',         cat:'admin',    qty:8,  grp:'Administrasi Berkas' },
+  // TURNITIN
+  { id:'s17', name:'FC Test Turnitin (max. 25% per bab)',           cat:'admin',    qty:2,  grp:'Turnitin & Persetujuan' },
+  { id:'s18', name:'Cek Turnitin Instansi (bayar Rp 50K ke perpus)',cat:'admin',    qty:1,  grp:'Turnitin & Persetujuan' },
+  { id:'s19', name:'FC Berita Acara SEMPRO (dicap & nomor surat)',  cat:'admin',    qty:2,  grp:'Turnitin & Persetujuan' },
+  { id:'s20', name:'FC Admission SEMPRO',                           cat:'admin',    qty:2,  grp:'Turnitin & Persetujuan' },
+  // PUBLIKASI
+  { id:'s21', name:'Publikasi Artikel (dibayar setelah lolos jurnal)',cat:'admin',  qty:1,  grp:'Publikasi', st:'progress' },
+  // PERSIAPAN HARI H
+  { id:'s22', name:'Print Skripsi (5 cetak: Ketua, Penguji, PA 1 & 2, Sekretaris)', cat:'admin', qty:5, grp:'Persiapan Hari H' },
+  { id:'s23', name:'Snack Dosen — Individu',                        cat:'konsumsi', qty:5,  grp:'Persiapan Hari H' },
+  { id:'s24', name:'Iuran Konsumsi Penguji (Kelompok)',             cat:'konsumsi', qty:'iuran', grp:'Persiapan Hari H' },
+  { id:'s25', name:'Insentif Penguji',                              cat:'insentif', qty:5,  grp:'Persiapan Hari H' },
+  { id:'s26', name:'Insentif Subjek Penelitian',                    cat:'insentif', qty:6,  grp:'Persiapan Hari H' },
+  // AKSESORIS
+  { id:'s27', name:'Selempang Sidang (pesan jauh hari dari online)',cat:'aksesoris',qty:1,  grp:'Aksesoris & Dokumentasi' },
+  { id:'s28', name:'Beskap Hitam Formal / Sewa Jas Hitam Formal',  cat:'aksesoris',qty:1,  grp:'Aksesoris & Dokumentasi' },
+  { id:'s29', name:'Foto After Sidang dari Visualadin',             cat:'dokumentasi',qty:1,grp:'Aksesoris & Dokumentasi' },
+];
+
+const WISUDA = [
+  { id:'w1',  name:'Minta TTD Pak Deden untuk BA Munaqosyah (Lt. 2 Dekanat Tarbiyah)', grp:'Pasca Sidang — Administrasi' },
+  { id:'w2',  name:'Minta Cap & Nomor Surat di Jendela', grp:'Pasca Sidang — Administrasi' },
+  { id:'w3',  name:'SCAN BA & Rekap Nilai → Upload di link dari Ms. Zakiyah', grp:'Pasca Sidang — Administrasi' },
+  { id:'w4',  name:'Urus Bebas Perpus Tarbiyah (bawa 2 buku + bayar admin 10K)', grp:'Pasca Sidang — Administrasi' },
+  { id:'w5',  name:'Selesaikan Revisi Skripsi', grp:'Pasca Sidang — Administrasi' },
+  { id:'w6',  name:'Print Lembar Admission & Approval — kertas timbul 5 lembar', grp:'Revisi & Admission' },
+  { id:'w7',  name:'Bawa kertas timbul saat bimbingan → minta TTD penguji sekalian', grp:'Revisi & Admission' },
+  { id:'w8',  name:'Minta TTD semua dosen di lembar Admission & Approval', grp:'Revisi & Admission' },
+  { id:'w9',  name:'Minta TTD Bunda Nirva di Admission & Approval', grp:'Revisi & Admission' },
+  { id:'w10', name:'Lampirkan bukti Turnitin Perpus Pusat (ttd PA1, PA2, Kajur + lembar % per bab)', grp:'Revisi & Admission' },
+  { id:'w11', name:'Satukan Admission & Approval ke dalam Skripsi cetak', grp:'Revisi & Admission' },
+  { id:'w12', name:'Nyebar Skripsi: Perpus Tarbiyah (08.00) → Dekanat (08.30) → Perpus Pusat (09.00) → Jurusan (09.30)', grp:'Sebar Skripsi' },
+  { id:'w13', name:'Siapkan CD Abstract (khusus untuk daftar wisuda)', grp:'Sebar Skripsi' },
+  { id:'w14', name:'Input Nilai (bawa: KTM, Nilai Munaqosyah, BA Munaqosyah, FC Ijazah SMA, Ket. Bebas Perpus, Bukti Sumbang Buku, SKL, Lembar Penyebaran)', grp:'Input Nilai & Rekomendasi' },
+  { id:'w15', name:'Download Rekomendasi Wisuda → Minta TTD Pak Deden → Di Cap', grp:'Input Nilai & Rekomendasi' },
+  { id:'w16', name:'Bebas Perpus Pusat (berkas lengkap + admin 10K TF + 5K tunai)', grp:'Bebas & Berkas Akhir' },
+  { id:'w17', name:'Bebas UKT Selamanya (upload SCAN 1 PDF: suket UKT + BA + SKL, max. 2 MB)', grp:'Bebas & Berkas Akhir' },
+  { id:'w18', name:'Pemberkasan Wisuda — MAP 1 (CD Abstract + Surat Rekomendasi Wisuda)', grp:'Pemberkasan Wisuda' },
+  { id:'w19', name:'Pemberkasan Wisuda — MAP 2 (berkas lengkap, map hijau biola) → Serahkan ke Pak Roli, Dekanat', grp:'Pemberkasan Wisuda' },
+];
+
+const BUDGET = [
+  { no:1,  name:'Publikasi Artikel',              qty:1,   sat:1500000, cat:'cp',  editable:false },
+  { no:2,  name:'Insentif Subjek Penelitian',     qty:6,   sat:20000,   cat:'cp',  editable:false },
+  { no:'', name:'(Insentif Subjek — lainnya)',    qty:6,   sat:5000,    cat:'cp',  editable:false },
+  { no:3,  name:'Fotocopy Administrasi Sidang',   qty:18,  sat:3000,    cat:'ca',  editable:false },
+  { no:4,  name:'Cek Turnitin Plagiasi Instansi', qty:1,   sat:50000,   cat:'ca',  editable:false },
+  { no:5,  name:'Print Skripsi',                  qty:6,   sat:null,    cat:'ca',  editable:true,  eid:'b5s' },
+  { no:6,  name:'Selempang Sidang',               qty:1,   sat:80000,   cat:'cak', editable:false },
+  { no:7,  name:'Jas Hitam Formal (sewa)',        qty:1,   sat:null,    cat:'cak', editable:true,  eid:'b7s' },
+  { no:8,  name:'Konsumsi Sidang (Kelompok)',     qty:null,sat:null,    cat:'ch',  editable:true,  eid:'b8s', qeditable:true, qeid:'b8q' },
+  { no:9,  name:'Snack Dosen (Individu)',         qty:5,   sat:null,    cat:'ch',  editable:true,  eid:'b9s' },
+  { no:10, name:'Insentif Dosen Penguji',         qty:5,   sat:50000,   cat:'cp',  editable:false },
+  { no:11, name:'Beskap Formal Hitam',            qty:1,   sat:350000,  cat:'cak', editable:false },
+  { no:12, name:'Foto After Sidang (Visualadin)', qty:1,   sat:350000,  cat:'ca',  editable:false },
+  { no:13, name:'Materai 10.000',                 qty:1,   sat:10000,   cat:'ca',  editable:false },
+];
+
+// ─── QUOTES ─────────────────────────────────────────────────────────────────
+const QUOTES = [
+  { day:'Ahad',   text:'Sesungguhnya bersama setiap kesulitan ada kemudahan — dan kemudahan itu nyata untuk orang yang sabar.', src:'QS. Al-Insyirah: 6' },
+  { day:'Senin',  text:'Langkah pertama selalu yang paling berat. Tapi kamu sudah sampai sejauh ini — itu bukan kebetulan.', src:'— untuk kamu yang terus maju' },
+  { day:'Selasa', text:'Proses tidak pernah mengkhianati hasil. Setiap langkah kecil yang konsisten akan terakumulasi menjadi sesuatu yang besar.', src:'— tetap istiqamah' },
+  { day:'Rabu',   text:'Setiap revisi adalah bukti bahwa kamu cukup serius untuk mau diperbaiki — bukan hukuman, tapi kesempatan.', src:'— tentang revisi skripsi' },
+  { day:'Kamis',  text:'Wisuda bukan tujuan akhir, tapi pintu. Di balik pintu itu ada versi dirimu yang jauh lebih besar dari sekarang.', src:'— untuk IKI yang sedang berjuang' },
+  { day:'Jumat',  text:'Barang siapa bersungguh-sungguh, sesungguhnya kesungguhannya itu adalah untuk dirinya sendiri.', src:'QS. Al-Ankabut: 6' },
+  { day:'Sabtu',  text:'Kamu tidak perlu sempurna untuk memulai — tapi kamu harus memulai untuk bisa menjadi sempurna.', src:'— Bismillah, satu langkah lagi' },
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let checked = {};
+let budgetVals = {};
+
+function loadState(){
+  try{ checked = JSON.parse(localStorage.getItem('mq_checked')||'{}'); }catch(e){ checked={}; }
+  try{ budgetVals = JSON.parse(localStorage.getItem('mq_budget')||'{}'); }catch(e){ budgetVals={}; }
+}
+function saveChecked(){ localStorage.setItem('mq_checked', JSON.stringify(checked)); }
+function saveBudget(){  localStorage.setItem('mq_budget', JSON.stringify(budgetVals)); }
+
+// ─── PAGE NAVIGATION ────────────────────────────────────────────────────────
+const PAGES = ['home','checklist','notes'];
+let curPage = 0;
+let prevPage = -1;
+
+function goPage(name, idx){
+  if(idx === curPage) return;
+  const prev = document.getElementById('p-'+PAGES[curPage]);
+  const next = document.getElementById('p-'+name);
+  if(!next) return;
+
+  prev.classList.remove('active');
+  prev.classList.add('exit-l');
+  setTimeout(()=>{ prev.classList.remove('exit-l'); }, 480);
+
+  next.classList.add('active');
+  prevPage = curPage;
+  curPage = idx;
+
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('nb-'+PAGES[idx]).classList.add('on');
+}
+
+// ─── TAB SWITCH ─────────────────────────────────────────────────────────────
+function switchTab(name, btn){
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('tc-'+name).classList.add('on');
+}
+
+// ─── BADGE HELPER ───────────────────────────────────────────────────────────
+function catBadge(cat){
+  const map = {admin:'ba',konsumsi:'bk',insentif:'bi',aksesoris:'bs',dokumentasi:'bd'};
+  const labels = {admin:'Administrasi',konsumsi:'Konsumsi',insentif:'Insentif',aksesoris:'Aksesoris',dokumentasi:'Dokumentasi'};
+  return `<span class="badge ${map[cat]||'ba'}">${labels[cat]||cat}</span>`;
+}
+
+// ─── RENDER CHECKLIST ────────────────────────────────────────────────────────
+function renderChecklist(items, containerId){
+  const el = document.getElementById(containerId);
+  if(!el) return;
+
+  // group by grp
+  const groups = {};
+  items.forEach(item=>{
+    if(!groups[item.grp]) groups[item.grp]=[];
+    groups[item.grp].push(item);
+  });
+
+  let html = '';
+  for(const [grp, gitems] of Object.entries(groups)){
+    html += `<div class="slbl">${grp}</div>`;
+    gitems.forEach(item=>{
+      const isChk = !!checked[item.id];
+      const stClass = isChk ? 'chk' : '';
+      const stBadge = item.st === 'progress'
+        ? '<span class="istat sg">On Progress</span>'
+        : isChk ? '<span class="istat sd">Done ✓</span>' : '<span class="istat sp">Pending</span>';
+      const qtyBadge = item.qty ? `<span class="iqty">${item.qty}×</span>` : '';
+      const catB = item.cat ? catBadge(item.cat) : '<span class="badge bstep">Step</span>';
+      html += `
+        <div class="ci ${stClass}" id="ci-${item.id}" onclick="toggleItem('${item.id}','${containerId}')">
+          <div class="cbox">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="2,6 5,9 10,3"/>
+            </svg>
+          </div>
+          <div class="icon">
+            <div class="iname">${item.name}</div>
+            <div class="imeta">${catB}${qtyBadge}${stBadge}</div>
+          </div>
+        </div>`;
+    });
+  }
+  el.innerHTML = html;
+}
+
+function toggleItem(id, containerId){
+  checked[id] = !checked[id];
+  saveChecked();
+  const el = document.getElementById('ci-'+id);
+  if(el){
+    if(checked[id]) el.classList.add('chk'); else el.classList.remove('chk');
+    // update status badge
+    const stEl = el.querySelector('.istat');
+    if(stEl && !stEl.classList.contains('sg')){
+      if(checked[id]){ stEl.className='istat sd'; stEl.textContent='Done ✓'; }
+      else { stEl.className='istat sp'; stEl.textContent='Pending'; }
+    }
+  }
+  updateProgress();
+}
+
+// ─── PROGRESS ────────────────────────────────────────────────────────────────
+function updateProgress(){
+  // sidang
+  const sTotal = SIDANG.length;
+  const sDone = SIDANG.filter(i=>checked[i.id]).length;
+  const sPct = sTotal ? Math.round(sDone/sTotal*100) : 0;
+  document.getElementById('ps-txt').textContent = `${sDone} / ${sTotal}`;
+  const sBar = document.getElementById('ps-bar');
+  sBar.style.width = sPct+'%';
+  sBar.className = 'pfill'+(sPct===100?' done':'');
+  document.getElementById('cel-s').className = 'cel'+(sDone===sTotal?' show':'');
+  document.getElementById('stat-s').textContent = sDone;
+
+  // wisuda
+  const wTotal = WISUDA.length;
+  const wDone = WISUDA.filter(i=>checked[i.id]).length;
+  const wPct = wTotal ? Math.round(wDone/wTotal*100) : 0;
+  document.getElementById('pw-txt').textContent = `${wDone} / ${wTotal}`;
+  const wBar = document.getElementById('pw-bar');
+  wBar.style.width = wPct+'%';
+  wBar.className = 'pfill'+(wPct===100?' done':'');
+  document.getElementById('cel-w').className = 'cel'+(wDone===wTotal?' show':'');
+  document.getElementById('stat-w').textContent = wDone;
+}
+
+function resetTab(tab){
+  if(!confirm(`Reset semua centang di tab "${tab}"?`)) return;
+  const items = tab==='sidang' ? SIDANG : WISUDA;
+  items.forEach(i=>{ checked[i.id]=false; });
+  saveChecked();
+  renderChecklist(tab==='sidang'?SIDANG:WISUDA, 'cl-'+tab);
+  updateProgress();
+}
+
+// ─── BUDGET ──────────────────────────────────────────────────────────────────
+function renderBudget(){
+  const tbody = document.getElementById('btbody');
+  if(!tbody) return;
+  let html = '';
+  BUDGET.forEach((row,idx)=>{
+    const storedSat = budgetVals['sat_'+idx];
+    const storedQty = budgetVals['qty_'+idx];
+    const sat = storedSat !== undefined ? storedSat : row.sat;
+    const qty = storedQty !== undefined ? storedQty : row.qty;
+    const total = (sat!==null && qty!==null) ? sat*qty : null;
+    const fmtRp = v => v !== null ? v.toLocaleString('id-ID') : '—';
+    const satCell = row.editable
+      ? `<input class="binput" id="bsi-${idx}" type="number" placeholder="isi harga" value="${sat||''}" onchange="updateBudget(${idx},'sat',this.value)">`
+      : `<span>${fmtRp(sat)}</span>`;
+    const qtyCell = row.qeditable
+      ? `<input class="binput" id="bqi-${idx}" type="number" placeholder="isi jml" value="${qty||''}" style="width:60px" onchange="updateBudget(${idx},'qty',this.value)">`
+      : `<span>${qty!==null?qty:'****'}</span>`;
+    html += `<tr>
+      <td>${row.no||''}</td>
+      <td><span class="bcat ${row.cat}" style="vertical-align:middle;margin-right:6px"></span>${row.name}</td>
+      <td>${qtyCell}</td>
+      <td>${satCell}</td>
+      <td id="btotal-${idx}">${fmtRp(total)}</td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+  recalcBudget();
+}
+
+function updateBudget(idx, field, val){
+  const num = parseFloat(val.replace(/[^0-9]/g,''));
+  budgetVals[field+'_'+idx] = isNaN(num) ? null : num;
+  saveBudget();
+  recalcBudget();
+}
+
+function recalcBudget(){
+  let total = 0;
+  let hasUnknown = false;
+  BUDGET.forEach((row,idx)=>{
+    const storedSat = budgetVals['sat_'+idx];
+    const storedQty = budgetVals['qty_'+idx];
+    const sat = storedSat !== undefined ? storedSat : row.sat;
+    const qty = storedQty !== undefined ? storedQty : row.qty;
+    const t = (sat!==null && qty!==null) ? sat*qty : null;
+    const cell = document.getElementById('btotal-'+idx);
+    if(cell) cell.textContent = t!==null ? t.toLocaleString('id-ID') : '—';
+    if(t!==null) total+=t; else hasUnknown=true;
+  });
+  const disp = 'Rp '+total.toLocaleString('id-ID')+(hasUnknown?' + ****':'');
+  const tc = document.getElementById('btotal-cell');
+  const td = document.getElementById('btotal-disp');
+  if(tc) tc.textContent = disp;
+  if(td) td.textContent = disp;
+}
+
+// ─── HOME ────────────────────────────────────────────────────────────────────
+function initHome(){
+  const now = new Date();
+  const days = ['Ahad','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const dow = now.getDay();
+  const q = QUOTES[dow];
+
+  document.getElementById('q-day').textContent = q.day;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('q-src').textContent = q.src;
+  document.getElementById('h-date').textContent =
+    `${days[dow]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+(function init(){
+  loadState();
+  initHome();
+  renderChecklist(SIDANG, 'cl-sidang');
+  renderChecklist(WISUDA, 'cl-wisuda');
+  renderBudget();
+  updateProgress();
+})();
+</script>
+</body>
+</html>
